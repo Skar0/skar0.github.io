@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Belgian Mortgage Scenario Matrix</title>
+  <style>
+    :root {
+      --bg-0: #f7fbff;
+      --bg-1: #eaf2fb;
+      --panel-bg: #ffffff;
+      --text-strong: #182230;
+      --text-muted: #4c627a;
+      --grid-border: #cad7e5;
+      --heat-rgb: 31, 84, 142;
+      --cash-red: #b32430;
+      --focus: #0b6ab0;
+      --badge: #1d5e8c;
+      --warn: #aa6a00;
+      --error-bg: #fdeaea;
+      --error-border: #c93232;
+      --card-shadow: 0 8px 22px rgba(17, 56, 93, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text-strong);
+      font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+      background:
+        radial-gradient(1200px 420px at 100% -5%, rgba(39, 122, 179, 0.17), transparent 70%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1));
+      min-height: 100vh;
+    }
+    .page {
+      max-width: 1980px;
+      margin: 0 auto;
+      padding: 20px 20px 30px;
+    }
+    .title-block,
+    .control-block,
+    .compare-panel,
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--grid-border);
+      border-radius: 12px;
+      box-shadow: var(--card-shadow);
+    }
+    .title-block {
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 28px; letter-spacing: 0.2px; }
+    .subtitle { margin-top: 6px; color: var(--text-muted); font-size: 14px; }
+
+    .error-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--error-border);
+      border-radius: 10px;
+      background: var(--error-bg);
+      color: #8f0d0d;
+      font-size: 12px;
+      display: none;
+    }
+    .error-banner.active { display: block; }
+
+    .control-block {
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(250px, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .control-group {
+      border: 1px solid var(--grid-border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f9fcff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .control-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: #355570;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .control-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 1fr) 120px;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .control-row:last-child { margin-bottom: 0; }
+    .control-row label {
+      font-size: 12px;
+      color: #284863;
+      font-weight: 600;
+      display: block;
+      line-height: 1.2;
+    }
+    .control-row small {
+      display: block;
+      color: #5a7389;
+      font-size: 10px;
+      line-height: 1.25;
+      margin-top: 3px;
+      font-weight: 500;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #0b6ab0;
+    }
+    input[type="number"] {
+      width: 120px;
+      border: 1px solid #9cb4c7;
+      border-radius: 6px;
+      padding: 5px 6px;
+      font-size: 12px;
+      color: #1b3a53;
+      background: #ffffff;
+    }
+    .control-range {
+      margin: -2px 0 10px;
+    }
+    .control-note {
+      font-size: 11px;
+      color: #395d79;
+      line-height: 1.3;
+      border: 1px solid #d5e3f1;
+      border-radius: 8px;
+      background: #f4f9ff;
+      padding: 8px 10px;
+    }
+    .party-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .party-tag {
+      font-size: 11px;
+      border: 1px solid #b8ccdf;
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: #eff6fd;
+      color: #2a4f6b;
+      font-weight: 700;
+    }
+    .party-tag.party-a {
+      border-color: #98bfe2;
+      background: #e8f2ff;
+      color: #1f527f;
+    }
+    .party-tag.party-b {
+      border-color: #d9b3c3;
+      background: #fff0f6;
+      color: #7a2f50;
+    }
+    .loan-share-display {
+      margin-top: 2px;
+      font-size: 11px;
+      color: #32566f;
+    }
+
+    .compare-panel {
+      margin-bottom: 14px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(290px, 1fr)) auto;
+      gap: 12px;
+      align-items: start;
+    }
+    .compare-card {
+      border: 1px solid var(--grid-border);
+      background: #f7fbff;
+      border-radius: 8px;
+      padding: 10px 12px;
+      min-height: 176px;
+      font-size: 12px;
+    }
+    .compare-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: #355570;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    .compare-empty {
+      color: #687f95;
+      font-style: italic;
+    }
+    .compare-line {
+      margin-bottom: 5px;
+      line-height: 1.25;
+      color: #28455f;
+    }
+    .compare-line strong { color: #0f2e49; }
+    .compare-line.cash {
+      color: #2c526f;
+      font-weight: 700;
+    }
+    .compare-line.meta {
+      font-size: 11px;
+      color: #527089;
+    }
+    .compare-clear {
+      align-self: center;
+      border: 1px solid #7d99b2;
+      background: #f2f8fd;
+      color: #1e496d;
+      border-radius: 8px;
+      height: 34px;
+      padding: 0 12px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .panel { padding: 12px; }
+    .panel h2 { margin: 0 0 8px; font-size: 20px; }
+    .panel-subtitle {
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .panel-subtitle em { font-style: normal; color: #1f4c70; font-weight: 700; }
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--grid-border);
+      border-radius: 10px;
+      background: #fbfdff;
+    }
+    table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+    }
+    th, td {
+      border: 1px solid var(--grid-border);
+      padding: 0;
+      vertical-align: top;
+    }
+    th {
+      background: #f2f8fd;
+      color: #25445f;
+      font-size: 11px;
+      text-align: center;
+      height: 44px;
+      min-width: 170px;
+      padding: 6px;
+      font-weight: 700;
+    }
+    th.corner,
+    th.price-header {
+      min-width: 120px;
+      width: 120px;
+    }
+    th.price-header { background: #eef5fc; }
+
+    td.scenario-cell {
+      min-width: 214px;
+      width: 214px;
+      min-height: 250px;
+      height: 250px;
+      padding: 7px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+      box-shadow: inset 0 0 0 1px rgba(48, 90, 122, 0.32);
+    }
+    td.scenario-cell:hover,
+    td.scenario-cell:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(14, 64, 112, 0.20);
+      z-index: 2;
+    }
+    td.scenario-cell.is-selected {
+      outline: 3px solid #1d6fb5;
+      outline-offset: -3px;
+      box-shadow: inset 0 0 0 1px #0b4779;
+    }
+    .is-row-highlight { background-color: rgba(31, 98, 150, 0.14) !important; }
+    .is-col-highlight {
+      box-shadow: inset 0 0 0 2px rgba(31, 102, 156, 0.50);
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(19,90,145,0.05));
+    }
+
+    .cell-main {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 7px;
+      height: 100%;
+      border: 1px solid rgba(78, 116, 144, 0.6);
+      border-radius: 10px;
+      background: rgba(236, 244, 250, 0.92);
+      padding: 7px;
+    }
+    .cell-head {
+      font-size: 11px;
+      color: #2d5775;
+      font-weight: 700;
+      letter-spacing: 0.15px;
+      border-bottom: 1px dashed rgba(70, 117, 155, 0.35);
+      padding-bottom: 2px;
+    }
+    .cell-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      min-height: 0;
+    }
+    .cell-metrics {
+      grid-template-areas:
+        "monthly monthly"
+        "loan interest"
+        "down fees";
+    }
+    .cell-tile {
+      border-radius: 8px;
+      background: rgba(247, 251, 255, 0.78);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
+      min-height: 0;
+      gap: 1px;
+    }
+    .tile-monthly { grid-area: monthly; }
+    .tile-loan { grid-area: loan; }
+    .tile-interest { grid-area: interest; }
+    .tile-fees { grid-area: fees; }
+    .tile-down { grid-area: down; }
+    .cell-tile-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: #55758f;
+      font-weight: 700;
+      margin-bottom: 1px;
+      line-height: 1.15;
+      min-height: 10px;
+      display: block;
+    }
+    .cell-tile-value {
+      font-size: 14px;
+      line-height: 1.15;
+      color: #14324c;
+      font-weight: 760;
+      min-height: 16px;
+    }
+    .cell-tile-sub {
+      font-size: 10px;
+      line-height: 1.15;
+      color: #45627a;
+      margin-top: 1px;
+    }
+    .tile-monthly .cell-tile-value {
+      font-size: 15px;
+      min-height: 17px;
+    }
+    .split-ab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .split-chip {
+      border: 1px solid #7da3c3;
+      border-radius: 999px;
+      background: #e8f2fb;
+      color: #1f4460;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.1;
+      padding: 3px 6px;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .split-chip.a {
+      background: #e7f2ff;
+      border-color: #8db7dc;
+      color: #1c4c76;
+    }
+    .split-chip.b {
+      background: #fff1f6;
+      border-color: #d3a8bc;
+      color: #6e2e4d;
+    }
+    .loan-row,
+    .split-row {
+      color: #3b5872;
+      font-size: 10px;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+    .split-row.strong {
+      color: #2f516a;
+      font-weight: 650;
+    }
+    .split-row.muted { color: #5f7588; }
+    .split-row.warn { color: var(--warn); font-weight: 700; }
+    .cell-footer {
+      display: grid;
+      grid-auto-rows: min-content;
+      gap: 3px;
+      align-content: end;
+    }
+    .rule-badge {
+      justify-self: start;
+      margin-top: 2px;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #ffffff;
+      background: var(--badge);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      color: #3f5e79;
+      font-size: 12px;
+    }
+
+    @media (min-width: 1900px) {
+      .panels { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    @media (max-width: 1680px) {
+      .controls-grid { grid-template-columns: repeat(2, minmax(260px, 1fr)); }
+    }
+    @media (max-width: 1200px) {
+      .compare-panel { grid-template-columns: 1fr; }
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #ffffff; }
+      .page { max-width: none; padding: 0; }
+      .title-block,
+      .control-block,
+      .compare-panel,
+      .panel { box-shadow: none; }
+      .table-wrap { overflow: visible; }
+      .compare-clear,
+      .control-block { display: none; }
+      .panels { grid-template-columns: 1fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="title-block">
+      <h1>Belgian Mortgage Scenario Matrix</h1>
+      <div class="subtitle">At-a-glance comparison across house price, fixed rate, and fixed duration</div>
+      <div id="errorBanner" class="error-banner"></div>
+    </section>
+
+    <section class="control-block">
+      <div class="controls-grid">
+        <div class="control-group">
+          <div class="control-title">Financing Rules</div>
+          <div class="control-row">
+            <div>
+              <label>Minimum downpayment</label>
+              <small>Includes purchase + loan fees; higher minimum forces lower effective quotity in more scenarios</small>
+            </div>
+            <input id="minCashInput" type="number" min="75000" max="150000" step="1000" value="100000" />
+          </div>
+          <input class="control-range" id="minCashRange" type="range" min="75000" max="150000" step="1000" value="100000" />
+
+          <div class="control-row" style="margin-top:8px;">
+            <div>
+              <label>Max quotity (%)</label>
+              <small>Loan cap as % of house price (fees excluded from cap)</small>
+            </div>
+            <input id="maxLtvInput" type="number" min="50" max="90" step="0.1" value="79" />
+          </div>
+          <input class="control-range" id="maxLtvRange" type="range" min="50" max="90" step="0.1" value="79" />
+
+          <div class="control-row" style="margin-top:8px;">
+            <div>
+              <label>Loan fees (EUR)</label>
+              <small>Flat bank/loan fees added to acquisition cost</small>
+            </div>
+            <input id="loanFeesInput" type="number" min="0" max="20000" step="100" value="10000" />
+          </div>
+          <div class="control-note">
+            Current cap: <strong id="ruleMaxLtvLabel">79.0%</strong> quotity. Minimum downpayment target: <strong id="ruleMinCashLabel">€100,000</strong>.
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-title">Split: Loan And Monthly Payment</div>
+          <div class="party-legend">
+            <span class="party-tag party-a">Borrower A (C♂)</span>
+            <span class="party-tag party-b">Borrower B (C♀)</span>
+          </div>
+          <div class="control-row">
+            <div>
+              <label>Borrower A share (%)</label>
+              <small>Borrower B is automatically the remainder</small>
+            </div>
+            <input id="maleLoanShareInput" type="number" min="0" max="100" step="1" value="50" />
+          </div>
+          <input class="control-range" id="maleLoanShareRange" type="range" min="0" max="100" step="1" value="50" />
+          <div class="loan-share-display" id="loanShareLabel">C♂ 50% | C♀ 50%</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-title">Split: Downpayment Contributions</div>
+          <div class="party-legend">
+            <span class="party-tag party-a">Borrower A (C♂)</span>
+            <span class="party-tag party-b">Borrower B (C♀)</span>
+          </div>
+          <div class="control-row">
+            <div>
+              <label>Borrower A downpayment (EUR)</label>
+              <small>Optional (leave empty if not set)</small>
+            </div>
+            <input id="maleCashInput" type="number" min="0" max="2000000" step="100" value="" placeholder="empty" />
+          </div>
+          <div class="control-row">
+            <div>
+              <label>Borrower B downpayment (EUR)</label>
+              <small>Optional (leave empty if not set)</small>
+            </div>
+            <input id="femaleCashInput" type="number" min="0" max="2000000" step="100" value="" placeholder="empty" />
+          </div>
+          <div class="loan-share-display" id="cashSplitHint">Cash split not set</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-title">Monthly Add-ons</div>
+          <div class="control-row">
+            <div>
+              <label>Fire/home insurance (EUR/mo)</label>
+              <small>Default 0; added only to all-in monthly</small>
+            </div>
+            <input id="insuranceInput" type="number" min="0" max="2000" step="10" value="0" />
+          </div>
+          <div class="control-row">
+            <div>
+              <label>Précompte immobilier (EUR/year)</label>
+              <small>Default 0; converted to monthly in all-in cost</small>
+            </div>
+            <input id="precompteInput" type="number" min="0" max="2000" step="50" value="0" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="compare-panel" id="comparePanel">
+      <div class="compare-card" id="compareA">
+        <div class="compare-title">Scenario A</div>
+        <div class="compare-empty">Select a first cell to pin full scenario details.</div>
+      </div>
+      <div class="compare-card" id="compareB">
+        <div class="compare-title">Scenario B</div>
+        <div class="compare-empty">Select a second cell to compare against A.</div>
+      </div>
+      <div class="compare-card" id="compareDelta">
+        <div class="compare-title">Delta (B - A)</div>
+        <div class="compare-empty">Differences become available after two selections.</div>
+      </div>
+      <button class="compare-clear" id="clearCompareBtn" type="button">Clear compare</button>
+    </section>
+
+    <section class="panels">
+      <article class="panel" data-panel="fixed20">
+        <h2>20-Year Fixed</h2>
+        <div class="table-wrap"><table id="table-fixed20"></table></div>
+      </article>
+
+      <article class="panel" data-panel="fixed25">
+        <h2>25-Year Fixed</h2>
+        <div class="table-wrap"><table id="table-fixed25"></table></div>
+      </article>
+
+      <article class="panel" data-panel="custom">
+        <h2>Custom Duration Fixed</h2>
+        <div class="panel-subtitle">
+          Duration: <em id="customDurationLabel">22 years</em>.
+          Rates derived linearly from 20y and 25y grids: <em id="customRatesLabel"></em>
+        </div>
+        <div class="control-row" style="max-width: 370px; margin-bottom: 10px;">
+          <div><label>Custom duration (years)</label></div>
+          <input id="customDurationInput" type="number" min="15" max="25" step="1" value="22" />
+        </div>
+        <input id="customDurationRange" type="range" min="15" max="25" step="1" value="22" style="max-width: 370px; margin-bottom: 10px;" />
+        <div class="table-wrap"><table id="table-custom"></table></div>
+      </article>
+    </section>
+
+    <div class="footer-note">
+      Tip: adjust parameters, hover a cell to highlight row/column, and click two cells to compare deltas.
+    </div>
+  </main>
+
+  <script>
+    const HOUSE_PRICES = [350000, 360000, 370000, 380000, 390000, 400000, 410000, 420000, 430000, 440000, 450000];
+    const PURCHASE_FEES_BY_PRICE = {
+      350000: 15400,
+      360000: 15750,
+      370000: 16070,
+      380000: 16400,
+      390000: 16750,
+      400000: 17080,
+      410000: 17400,
+      420000: 17750,
+      430000: 18100,
+      440000: 18425,
+      450000: 18750,
+    };
+
+    const FIXED_RATES_BY_DURATION = {
+      20: [3.3, 3.4, 3.5, 3.6, 3.7],
+      25: [3.8, 3.9, 4.0, 4.1, 4.2],
+    };
+
+    const DEFAULTS = {
+      minCash: 100000,
+      maxLtvPct: 79,
+      loanFees: 10000,
+      insuranceMonthly: 0,
+      precompteAnnual: 0,
+      maleLoanSharePct: 50,
+      customDuration: 22,
+    };
+
+    const CUSTOM_DURATION_BOUNDS = { min: 15, max: 25 };
+    const NUMERIC_LIMITS = {
+      minCash: { min: 75000, max: 150000, step: 1000, fallback: DEFAULTS.minCash },
+      maxLtvPct: { min: 50, max: 90, fallback: DEFAULTS.maxLtvPct },
+      loanFees: { min: 0, max: 20000, step: 100, fallback: DEFAULTS.loanFees },
+      insuranceMonthly: { min: 0, max: 2000, step: 10, fallback: DEFAULTS.insuranceMonthly },
+      precompteAnnual: { min: 0, max: 2000, step: 50, fallback: DEFAULTS.precompteAnnual },
+      maleLoanSharePct: { min: 0, max: 100, step: 1, fallback: DEFAULTS.maleLoanSharePct },
+      customDuration: { min: CUSTOM_DURATION_BOUNDS.min, max: CUSTOM_DURATION_BOUNDS.max, step: 1, fallback: DEFAULTS.customDuration },
+    };
+
+    const errorBanner = document.getElementById("errorBanner");
+    const selectedIds = [];
+
+    const state = {
+      colorMetric: "monthly",
+      minCash: DEFAULTS.minCash,
+      maxLtvPct: DEFAULTS.maxLtvPct,
+      loanFees: DEFAULTS.loanFees,
+      insuranceMonthly: DEFAULTS.insuranceMonthly,
+      precompteAnnual: DEFAULTS.precompteAnnual,
+      maleLoanSharePct: DEFAULTS.maleLoanSharePct,
+      maleCashContribution: null,
+      femaleCashContribution: null,
+      customDuration: DEFAULTS.customDuration,
+    };
+
+    let byId = new Map();
+    let computedRowsByPanel = new Map();
+    let allComputedRows = [];
+    let domains = { monthly: [0, 1], allin: [0, 1], interest: [0, 1] };
+
+    function setError(message) {
+      errorBanner.textContent = message;
+      errorBanner.classList.add("active");
+    }
+
+    function clearError() {
+      errorBanner.textContent = "";
+      errorBanner.classList.remove("active");
+    }
+
+    function nearlyEqual(a, b, eps = 1e-6) {
+      return Math.abs(a - b) <= eps;
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function roundNearest(value, step) {
+      return Math.round(value / step) * step;
+    }
+
+    function finiteOr(value, fallback) {
+      const numeric = Number(value);
+      return Number.isFinite(numeric) ? numeric : fallback;
+    }
+
+    function normalizeBounded(value, { min, max, step = null, fallback }) {
+      let normalized = finiteOr(value, fallback);
+      if (step !== null) normalized = roundNearest(normalized, step);
+      return clamp(normalized, min, max);
+    }
+
+    function normalizeCashContribution(value) {
+      if (value === null || value === undefined) return null;
+      const txt = String(value).trim();
+      if (txt === "") return null;
+      const numeric = Number(txt);
+      if (!Number.isFinite(numeric)) return null;
+      return Math.max(0, numeric);
+    }
+
+    function parseOptionalMoney(input) {
+      return normalizeCashContribution(input);
+    }
+
+    function extent(values) {
+      return [Math.min(...values), Math.max(...values)];
+    }
+
+    function formatEuro(value, maxFraction = 0) {
+      return new Intl.NumberFormat("en-BE", {
+        style: "currency",
+        currency: "EUR",
+        minimumFractionDigits: maxFraction,
+        maximumFractionDigits: maxFraction,
+      }).format(value);
+    }
+
+    function formatEuroK(value) {
+      return `${formatEuro(value / 1000, 1)}k`;
+    }
+
+    function pct(value) {
+      return `${(value * 100).toFixed(2)}%`;
+    }
+
+    function deriveCustomRates(durationYears) {
+      const rates20 = FIXED_RATES_BY_DURATION[20];
+      const rates25 = FIXED_RATES_BY_DURATION[25];
+      const t = (durationYears - 20) / 5;
+      return rates20.map((r20, i) => +(r20 + ((rates25[i] - r20) * t)).toFixed(1));
+    }
+
+    function panelRates(panelKey) {
+      if (panelKey === "fixed20") return [...FIXED_RATES_BY_DURATION[20]];
+      if (panelKey === "fixed25") return [...FIXED_RATES_BY_DURATION[25]];
+      return deriveCustomRates(state.customDuration);
+    }
+
+    function panelDuration(panelKey) {
+      if (panelKey === "fixed20") return 20;
+      if (panelKey === "fixed25") return 25;
+      return state.customDuration;
+    }
+
+    function generateBaseRows(panelKey) {
+      const durationYears = panelDuration(panelKey);
+      const rates = panelRates(panelKey);
+      const rows = [];
+
+      for (const housePrice of HOUSE_PRICES) {
+        const purchaseFees = PURCHASE_FEES_BY_PRICE[housePrice];
+        for (const rate of rates) {
+          rows.push({
+            scenario_id: `${panelKey}_P${housePrice}_Y${durationYears}_R${rate.toFixed(1)}`,
+            panel_key: panelKey,
+            house_price: housePrice,
+            purchase_fees: purchaseFees,
+            duration_years: durationYears,
+            rate_percent: rate,
+          });
+        }
+      }
+
+      return rows;
+    }
+
+    function validateRowInvariants(row) {
+      const finiteNumericFields = [
+        "house_price", "purchase_fees", "rate_percent", "duration_years",
+        "loan_fees", "total_fees", "total_acquisition_cost", "min_cash",
+        "max_ltv_ratio", "loan_max", "loan_candidate", "cash_needed_candidate",
+        "cash_needed", "loan", "effective_ltv", "cash_to_price", "cash_to_fees",
+        "cash_component_check", "monthly_rate", "n_payments", "monthly_payment_raw",
+        "all_in_monthly_raw", "total_paid_raw", "total_interest_raw", "insurance_monthly",
+        "precompte_annual", "male_loan_share_pct", "female_loan_share_pct",
+        "male_monthly_payment_raw", "female_monthly_payment_raw",
+        "male_all_in_monthly_raw", "female_all_in_monthly_raw",
+        "male_loan_principal_raw", "female_loan_principal_raw",
+        "male_cash_contribution", "female_cash_contribution",
+      ];
+
+      for (const field of finiteNumericFields) {
+        if (!Number.isFinite(row[field])) {
+          throw new Error(`[${row.scenario_id}] ${field} not finite`);
+        }
+      }
+
+      const hasCashSplit = row.cash_split_is_set === true;
+      const expectedCashGap = hasCashSplit
+        ? row.cash_needed - (row.male_cash_contribution + row.female_cash_contribution)
+        : null;
+      const expectedMonthlyRate = (row.rate_percent / 100) / 12;
+      const expectedAllIn = row.monthly_payment_raw + row.insurance_monthly + (row.precompte_annual / 12);
+      const checks = [
+        [row.max_ltv_ratio >= 0.50 && row.max_ltv_ratio <= 0.90, "max_ltv_ratio out of range"],
+        [Number.isFinite(row.monthly_payment_raw), "monthly payment not finite"],
+        [Number.isFinite(row.total_interest_raw), "total interest not finite"],
+        [Number.isFinite(row.loan), "loan not finite"],
+        [row.loan <= row.loan_max + 1e-6, "loan exceeds loan max"],
+        [row.loan >= -1e-6, "loan is negative"],
+        [row.cash_needed >= -1e-6, "cash_needed is negative"],
+        [nearlyEqual(row.total_acquisition_cost, row.house_price + row.total_fees), "total acquisition mismatch"],
+        [nearlyEqual(row.loan + row.cash_needed, row.total_acquisition_cost), "loan + cash != total cost"],
+        [nearlyEqual(row.cash_to_fees, row.total_fees), "cash_to_fees mismatch"],
+        [nearlyEqual(row.cash_to_price + row.cash_to_fees, row.cash_needed), "cash split mismatch"],
+        [nearlyEqual(row.monthly_rate, expectedMonthlyRate), "monthly rate mismatch"],
+        [nearlyEqual(row.monthly_payment_raw * row.n_payments, row.total_paid_raw), "total paid mismatch"],
+        [nearlyEqual((row.total_paid_raw - row.loan), row.total_interest_raw), "interest mismatch"],
+        [nearlyEqual(row.all_in_monthly_raw, expectedAllIn), "all-in mismatch"],
+        [nearlyEqual(row.male_monthly_payment_raw + row.female_monthly_payment_raw, row.monthly_payment_raw), "monthly split mismatch"],
+        [nearlyEqual(row.male_all_in_monthly_raw + row.female_all_in_monthly_raw, row.all_in_monthly_raw), "all-in split mismatch"],
+        [nearlyEqual(row.male_loan_principal_raw + row.female_loan_principal_raw, row.loan), "loan split mismatch"],
+        [row.male_loan_share_pct >= 0 && row.male_loan_share_pct <= 100, "male loan share out of range"],
+        [row.female_loan_share_pct >= 0 && row.female_loan_share_pct <= 100, "female loan share out of range"],
+        [nearlyEqual(row.male_loan_share_pct + row.female_loan_share_pct, 100, 1e-5), "loan share sum mismatch"],
+        [hasCashSplit ? Number.isFinite(row.cash_split_gap) && nearlyEqual(row.cash_split_gap, expectedCashGap) : row.cash_split_gap === null, "cash split gap mismatch"],
+      ];
+
+      for (const [ok, message] of checks) {
+        if (!ok) {
+          throw new Error(`[${row.scenario_id}] ${message}`);
+        }
+      }
+    }
+
+    function computeScenario(baseRow) {
+      const row = { ...baseRow };
+
+      const housePrice = row.house_price;
+      const purchaseFees = row.purchase_fees;
+      const loanFees = normalizeBounded(state.loanFees, NUMERIC_LIMITS.loanFees);
+      const minCash = normalizeBounded(state.minCash, NUMERIC_LIMITS.minCash);
+      const maxLtv = normalizeBounded(state.maxLtvPct, NUMERIC_LIMITS.maxLtvPct) / 100;
+
+      const totalFees = purchaseFees + loanFees;
+      const totalAcquisitionCost = housePrice + totalFees;
+
+      const loanMax = maxLtv * housePrice;
+      const cashNeededCandidate = totalAcquisitionCost - loanMax;
+
+      let minCashRuleBinds = false;
+      let cashNeeded = cashNeededCandidate;
+      let loan = loanMax;
+      if (cashNeededCandidate < minCash) {
+        minCashRuleBinds = true;
+        cashNeeded = Math.min(minCash, totalAcquisitionCost);
+        loan = Math.max(0, totalAcquisitionCost - cashNeeded);
+      }
+
+      const cashToPrice = housePrice - loan;
+      const cashToFees = totalFees;
+      const effectiveLtv = housePrice > 0 ? loan / housePrice : 0;
+
+      const nPayments = row.duration_years * 12;
+      const monthlyRate = (row.rate_percent / 100) / 12;
+      let monthlyPayment = 0;
+      if (loan > 0) {
+        if (monthlyRate === 0) monthlyPayment = loan / nPayments;
+        else {
+          const growth = Math.pow(1 + monthlyRate, nPayments);
+          monthlyPayment = loan * ((monthlyRate * growth) / (growth - 1));
+        }
+      }
+
+      const totalPaid = monthlyPayment * nPayments;
+      const totalInterest = totalPaid - loan;
+
+      const insuranceMonthly = normalizeBounded(state.insuranceMonthly, NUMERIC_LIMITS.insuranceMonthly);
+      const precompteAnnual = normalizeBounded(state.precompteAnnual, NUMERIC_LIMITS.precompteAnnual);
+      const allInMonthly = monthlyPayment + insuranceMonthly + (precompteAnnual / 12);
+
+      const maleShare = normalizeBounded(state.maleLoanSharePct, NUMERIC_LIMITS.maleLoanSharePct) / 100;
+      const femaleShare = 1 - maleShare;
+
+      const maleMonthlyPayment = monthlyPayment * maleShare;
+      const femaleMonthlyPayment = monthlyPayment * femaleShare;
+      const maleAllInMonthly = allInMonthly * maleShare;
+      const femaleAllInMonthly = allInMonthly * femaleShare;
+      const maleLoanPrincipal = loan * maleShare;
+      const femaleLoanPrincipal = loan * femaleShare;
+
+      const maleCashInput = normalizeCashContribution(state.maleCashContribution);
+      const femaleCashInput = normalizeCashContribution(state.femaleCashContribution);
+      const hasCashSplit = maleCashInput !== null || femaleCashInput !== null;
+      const maleCashContribution = maleCashInput ?? 0;
+      const femaleCashContribution = femaleCashInput ?? 0;
+      const cashSplitTotal = maleCashContribution + femaleCashContribution;
+      const cashSplitGap = hasCashSplit ? cashNeeded - cashSplitTotal : null;
+
+      row.loan_fees = loanFees;
+      row.total_fees = totalFees;
+      row.total_acquisition_cost = totalAcquisitionCost;
+      row.min_cash = minCash;
+      row.max_ltv_ratio = maxLtv;
+      row.loan_max = loanMax;
+      row.loan_candidate = loanMax;
+      row.cash_needed_candidate = cashNeededCandidate;
+      row.min_cash_rule_binds = minCashRuleBinds;
+      row.cash_needed = cashNeeded;
+      row.loan = loan;
+      row.effective_ltv = effectiveLtv;
+      row.cash_to_price = cashToPrice;
+      row.cash_to_fees = cashToFees;
+      row.cash_component_check = cashToPrice + cashToFees;
+      row.monthly_rate = monthlyRate;
+      row.n_payments = nPayments;
+      row.monthly_payment_raw = monthlyPayment;
+      row.all_in_monthly_raw = allInMonthly;
+      row.total_paid_raw = totalPaid;
+      row.total_interest_raw = totalInterest;
+      row.insurance_monthly = insuranceMonthly;
+      row.precompte_annual = precompteAnnual;
+      row.male_loan_share_pct = maleShare * 100;
+      row.female_loan_share_pct = femaleShare * 100;
+      row.male_monthly_payment_raw = maleMonthlyPayment;
+      row.female_monthly_payment_raw = femaleMonthlyPayment;
+      row.male_all_in_monthly_raw = maleAllInMonthly;
+      row.female_all_in_monthly_raw = femaleAllInMonthly;
+      row.male_loan_principal_raw = maleLoanPrincipal;
+      row.female_loan_principal_raw = femaleLoanPrincipal;
+      row.male_cash_contribution = maleCashContribution;
+      row.female_cash_contribution = femaleCashContribution;
+      row.cash_split_is_set = hasCashSplit;
+      row.cash_split_gap = cashSplitGap;
+
+      row.monthly_payment_display = roundNearest(monthlyPayment, 1);
+      row.all_in_monthly_display = roundNearest(allInMonthly, 1);
+      row.total_interest_display = roundNearest(totalInterest, 100);
+      row.cash_needed_display = roundNearest(cashNeeded, 100);
+      row.loan_display = roundNearest(loan, 100);
+      row.total_fees_display = roundNearest(totalFees, 100);
+      row.effective_ltv_display_pct = +(effectiveLtv * 100).toFixed(2);
+      row.monthly_payment_display_label = `${formatEuro(row.monthly_payment_display)}/mo`;
+      row.all_in_monthly_display_label = `${formatEuro(row.all_in_monthly_display)}/mo`;
+      row.total_interest_display_label_k = formatEuroK(row.total_interest_display);
+      row.cash_needed_display_label_k = formatEuroK(row.cash_needed_display);
+      row.total_fees_display_label_k = formatEuroK(row.total_fees_display);
+      row.loan_display_label = formatEuro(row.loan_display);
+
+      validateRowInvariants(row);
+      return row;
+    }
+
+    function rebuildComputedIndexes() {
+      const panelOrder = ["fixed20", "fixed25", "custom"];
+      computedRowsByPanel = new Map();
+      allComputedRows = [];
+
+      for (const panelKey of panelOrder) {
+        const computed = generateBaseRows(panelKey).map((row) => computeScenario(row));
+        computedRowsByPanel.set(panelKey, computed);
+        allComputedRows.push(...computed);
+      }
+
+      domains = {
+        monthly: extent(allComputedRows.map((d) => d.monthly_payment_raw)),
+        allin: extent(allComputedRows.map((d) => d.all_in_monthly_raw)),
+        interest: extent(allComputedRows.map((d) => d.total_interest_raw)),
+      };
+
+      byId = new Map(allComputedRows.map((row) => [row.scenario_id, row]));
+      const validSelected = selectedIds.filter((id) => byId.has(id));
+      selectedIds.length = 0;
+      selectedIds.push(...validSelected);
+    }
+
+    function updateRuleLabels() {
+      const minCashEl = document.getElementById("ruleMinCashLabel");
+      const maxLtvEl = document.getElementById("ruleMaxLtvLabel");
+      const loanShareEl = document.getElementById("loanShareLabel");
+      const cashSplitEl = document.getElementById("cashSplitHint");
+      if (minCashEl) minCashEl.textContent = formatEuro(state.minCash);
+      if (maxLtvEl) maxLtvEl.textContent = `${state.maxLtvPct.toFixed(1)}%`;
+      if (loanShareEl) {
+        loanShareEl.innerHTML = `
+          <span class="party-tag party-a">Borrower A: ${state.maleLoanSharePct.toFixed(0)}%</span>
+          <span class="party-tag party-b">Borrower B: ${(100 - state.maleLoanSharePct).toFixed(0)}%</span>
+        `;
+      }
+
+      const customRates = panelRates("custom");
+      document.getElementById("customDurationLabel").textContent = `${state.customDuration} years`;
+      document.getElementById("customRatesLabel").textContent = customRates.map((r) => `${r.toFixed(1)}%`).join(" | ");
+
+      if (state.maleCashContribution === null && state.femaleCashContribution === null) {
+        if (cashSplitEl) cashSplitEl.textContent = "Cash split not set";
+      } else {
+        const m = state.maleCashContribution ?? 0;
+        const f = state.femaleCashContribution ?? 0;
+        if (cashSplitEl) {
+          cashSplitEl.innerHTML = `
+            <span class="party-tag party-a">Borrower A: ${formatEuro(m)}</span>
+            <span class="party-tag party-b">Borrower B: ${formatEuro(f)}</span>
+          `;
+        }
+      }
+    }
+
+    function metricValue(row) {
+      if (state.colorMetric === "interest") return row.total_interest_raw;
+      if (state.colorMetric === "allin") return row.all_in_monthly_raw;
+      return row.monthly_payment_raw;
+    }
+
+    function metricColor(row) {
+      const [min, max] = domains[state.colorMetric];
+      const denom = Math.max(max - min, 1e-6);
+      const t = Math.max(0, Math.min(1, (metricValue(row) - min) / denom));
+      const alpha = 0.08 + (0.42 * t);
+      return `rgba(var(--heat-rgb), ${alpha.toFixed(3)})`;
+    }
+
+    function legendValue(metric, value) {
+      if (metric === "interest") return formatEuroK(Math.round(value));
+      return `${formatEuro(Math.round(value))}/mo`;
+    }
+
+    function updateLegend() {
+      const label = document.getElementById("legendMetricLabel");
+      const minEl = document.getElementById("legendMin");
+      const maxEl = document.getElementById("legendMax");
+      if (!label || !minEl || !maxEl) return;
+
+      if (state.colorMetric === "monthly") label.textContent = "Monthly payment";
+      else if (state.colorMetric === "allin") label.textContent = "All-in monthly";
+      else label.textContent = "Total interest";
+
+      minEl.textContent = legendValue(state.colorMetric, domains[state.colorMetric][0]);
+      maxEl.textContent = legendValue(state.colorMetric, domains[state.colorMetric][1]);
+    }
+
+    function cashSplitLabel(row) {
+      if (!row.cash_split_is_set) return "";
+      const gap = row.cash_split_gap ?? 0;
+      const gapAbs = Math.abs(gap);
+      const gapClass = gapAbs > 100 ? "warn" : "muted";
+      const gapSign = gap > 0 ? "remaining" : "excess";
+      const gapText = `${formatEuro(gapAbs)} ${gapSign}`;
+      return `
+        <div class="split-row">Cash split: A ${formatEuro(row.male_cash_contribution)} | B ${formatEuro(row.female_cash_contribution)}</div>
+        <div class="split-row ${gapClass}">Gap vs required downpayment: ${gapText}</div>
+      `;
+    }
+
+    function hasAddOns(row) {
+      return row.insurance_monthly > 0 || row.precompte_annual > 0;
+    }
+
+    function formatCellHtml(row) {
+      const cashSplit = cashSplitLabel(row);
+      const addOnMonthly = row.insurance_monthly + (row.precompte_annual / 12);
+      const allInNote = hasAddOns(row)
+        ? `
+          <div class="cell-tile-sub">All-in: ${row.all_in_monthly_display_label} (add-ons ${formatEuro(addOnMonthly)}/mo)</div>
+        `
+        : "";
+      return `
+        <div class="cell-main">
+          <div class="cell-head">${formatEuro(row.house_price)} · ${row.rate_percent.toFixed(1)}% · ${row.duration_years}y</div>
+          <div class="cell-metrics">
+            <div class="cell-tile tile-monthly">
+              <div class="cell-tile-label">Monthly mortgage</div>
+              <div class="cell-tile-value">${row.monthly_payment_display_label}</div>
+              <div class="split-ab-row">
+                <span class="split-chip a">A ${formatEuro(Math.round(row.male_monthly_payment_raw))}/mo</span>
+                <span class="split-chip b">B ${formatEuro(Math.round(row.female_monthly_payment_raw))}/mo</span>
+              </div>
+              ${allInNote}
+            </div>
+            <div class="cell-tile tile-loan">
+              <div class="cell-tile-label">Loan</div>
+              <div class="cell-tile-value">${row.loan_display_label}</div>
+              <div class="cell-tile-sub">Quotity ${row.effective_ltv_display_pct.toFixed(2)}%</div>
+            </div>
+            <div class="cell-tile tile-interest">
+              <div class="cell-tile-label">Total interest</div>
+              <div class="cell-tile-value">${row.total_interest_display_label_k}</div>
+            </div>
+            <div class="cell-tile tile-fees">
+              <div class="cell-tile-label">Total fees</div>
+              <div class="cell-tile-value">${row.total_fees_display_label_k}</div>
+            </div>
+            <div class="cell-tile tile-down">
+              <div class="cell-tile-label">Downpayment</div>
+              <div class="cell-tile-value">${row.cash_needed_display_label_k}</div>
+            </div>
+          </div>
+          <div class="cell-footer">
+            ${cashSplit}
+          </div>
+        </div>
+      `;
+    }
+
+    function clearHighlights(panel) {
+      panel.querySelectorAll(".is-row-highlight").forEach((el) => el.classList.remove("is-row-highlight"));
+      panel.querySelectorAll(".is-col-highlight").forEach((el) => el.classList.remove("is-col-highlight"));
+    }
+
+    function setHighlights(panel, rowIndex, colIndex) {
+      clearHighlights(panel);
+      panel.querySelectorAll(`[data-row-index="${rowIndex}"]`).forEach((el) => el.classList.add("is-row-highlight"));
+      panel.querySelectorAll(`[data-col-index="${colIndex}"]`).forEach((el) => el.classList.add("is-col-highlight"));
+    }
+
+    function handleSelection(id) {
+      const i = selectedIds.indexOf(id);
+      if (i >= 0) {
+        selectedIds.splice(i, 1);
+      } else if (selectedIds.length < 2) {
+        selectedIds.push(id);
+      } else {
+        selectedIds.shift();
+        selectedIds.push(id);
+      }
+      syncSelectionState();
+      renderComparePanel();
+    }
+
+    function syncSelectionState() {
+      document.querySelectorAll("td.scenario-cell.is-selected").forEach((cell) => cell.classList.remove("is-selected"));
+      for (const id of selectedIds) {
+        const cell = document.querySelector(`td.scenario-cell[data-cell-id="${id}"]`);
+        if (cell) cell.classList.add("is-selected");
+      }
+    }
+
+    function scenarioSummary(row) {
+      const addOnMonthly = row.insurance_monthly + (row.precompte_annual / 12);
+      const addOnLine = hasAddOns(row)
+        ? `<div class="compare-line">Add-ons: <strong>${formatEuro(Math.round(addOnMonthly))}/mo</strong> (insurance + tax)</div>`
+        : '<div class="compare-line meta">Add-ons: default (none)</div>';
+      return `
+        <div class="compare-line"><strong>${formatEuro(row.house_price)}</strong> · <strong>${row.rate_percent.toFixed(1)}%</strong> · <strong>${row.duration_years} years</strong></div>
+        <div class="compare-line">Loan: <strong>${formatEuro(Math.round(row.loan))}</strong> | Quotity: <strong>${row.effective_ltv_display_pct.toFixed(2)}%</strong></div>
+        <div class="compare-line">Fees: <strong>${formatEuro(Math.round(row.total_fees))}</strong> | Downpayment: <strong>${formatEuro(Math.round(row.cash_needed))}</strong></div>
+        <div class="compare-line">Monthly mortgage: <strong>${formatEuro(Math.round(row.monthly_payment_raw))}/mo</strong></div>
+        ${addOnLine}
+        <div class="compare-line">All-in monthly: <strong>${formatEuro(Math.round(row.all_in_monthly_raw))}/mo</strong></div>
+        <div class="compare-line">Total interest: <strong>${formatEuro(Math.round(row.total_interest_raw))}</strong> | Total repaid: <strong>${formatEuro(Math.round(row.total_paid_raw))}</strong></div>
+        <div class="compare-line meta">Split/mo: A ${formatEuro(Math.round(row.male_monthly_payment_raw))}/mo | B ${formatEuro(Math.round(row.female_monthly_payment_raw))}/mo</div>
+      `;
+    }
+
+    function formatSignedEuro(value, suffix = "") {
+      const rounded = Math.round(value);
+      const sign = rounded > 0 ? "+" : rounded < 0 ? "-" : "";
+      return `${sign}${formatEuro(Math.abs(rounded))}${suffix}`;
+    }
+
+    function formatSignedNumber(value, digits = 2, suffix = "") {
+      const rounded = +value.toFixed(digits);
+      const sign = rounded > 0 ? "+" : "";
+      return `${sign}${rounded.toFixed(digits)}${suffix}`;
+    }
+
+    function renderComparePanel() {
+      const aEl = document.getElementById("compareA");
+      const bEl = document.getElementById("compareB");
+      const dEl = document.getElementById("compareDelta");
+      const a = selectedIds[0] ? byId.get(selectedIds[0]) : null;
+      const b = selectedIds[1] ? byId.get(selectedIds[1]) : null;
+
+      aEl.innerHTML = '<div class="compare-title">Scenario A</div>' + (a ? scenarioSummary(a) : '<div class="compare-empty">Select a first cell to pin full scenario details.</div>');
+      bEl.innerHTML = '<div class="compare-title">Scenario B</div>' + (b ? scenarioSummary(b) : '<div class="compare-empty">Select a second cell to compare against A.</div>');
+
+      if (!a || !b) {
+        dEl.innerHTML = '<div class="compare-title">Delta (B - A)</div><div class="compare-empty">Differences become available after two selections.</div>';
+        return;
+      }
+
+      const dMonthly = b.monthly_payment_raw - a.monthly_payment_raw;
+      const dAllIn = b.all_in_monthly_raw - a.all_in_monthly_raw;
+      const dInterest = b.total_interest_raw - a.total_interest_raw;
+      const dCash = b.cash_needed - a.cash_needed;
+      const dLoan = b.loan - a.loan;
+      const dLtv = b.effective_ltv_display_pct - a.effective_ltv_display_pct;
+      const dFees = b.total_fees - a.total_fees;
+      const dPrice = b.house_price - a.house_price;
+      const dRate = b.rate_percent - a.rate_percent;
+      const dDuration = b.duration_years - a.duration_years;
+      const dTotalPaid = b.total_paid_raw - a.total_paid_raw;
+
+      dEl.innerHTML = `
+        <div class="compare-title">Delta (B - A)</div>
+        <div class="compare-line"><strong>Δ Price:</strong> ${formatSignedEuro(dPrice)}</div>
+        <div class="compare-line"><strong>Δ Rate:</strong> ${formatSignedNumber(dRate, 1, " pp")} | <strong>Δ Duration:</strong> ${formatSignedNumber(dDuration, 0, " years")}</div>
+        <div class="compare-line"><strong>Δ Loan:</strong> ${formatSignedEuro(dLoan)} | <strong>Δ Quotity:</strong> ${formatSignedNumber(dLtv, 2, " pp")}</div>
+        <div class="compare-line"><strong>Δ Fees:</strong> ${formatSignedEuro(dFees)}</div>
+        <div class="compare-line cash"><strong>Δ Downpayment:</strong> ${formatSignedEuro(dCash)}</div>
+        <div class="compare-line"><strong>Δ Monthly mortgage:</strong> ${formatSignedEuro(dMonthly, "/mo")}</div>
+        <div class="compare-line"><strong>Δ All-in monthly:</strong> ${formatSignedEuro(dAllIn, "/mo")}</div>
+        <div class="compare-line"><strong>Δ Total interest:</strong> ${formatSignedEuro(dInterest)}</div>
+        <div class="compare-line"><strong>Δ Total repaid:</strong> ${formatSignedEuro(dTotalPaid)}</div>
+      `;
+    }
+
+    function attachCellEvents(cell, row, panel) {
+      cell.addEventListener("mouseenter", () => {
+        setHighlights(panel, cell.dataset.rowIndex, cell.dataset.colIndex);
+      });
+      cell.addEventListener("mouseleave", () => {
+        clearHighlights(panel);
+      });
+      cell.addEventListener("focus", () => {
+        setHighlights(panel, cell.dataset.rowIndex, cell.dataset.colIndex);
+      });
+      cell.addEventListener("blur", () => {
+        clearHighlights(panel);
+      });
+      cell.addEventListener("click", () => handleSelection(row.scenario_id));
+      cell.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          handleSelection(row.scenario_id);
+        }
+      });
+    }
+
+    function buildTable(panelKey) {
+      const panel = document.querySelector(`.panel[data-panel="${panelKey}"]`);
+      const table = document.getElementById(`table-${panelKey}`);
+      table.innerHTML = "";
+
+      const rates = panelRates(panelKey);
+      const rows = computedRowsByPanel.get(panelKey) || [];
+      const byKey = new Map(rows.map((r) => [`${r.house_price}_${r.rate_percent.toFixed(1)}`, r]));
+
+      const thead = document.createElement("thead");
+      const hRow = document.createElement("tr");
+      const corner = document.createElement("th");
+      corner.className = "corner";
+      corner.textContent = "House Price";
+      hRow.appendChild(corner);
+
+      rates.forEach((rate, rateIdx) => {
+        const th = document.createElement("th");
+        th.textContent = `${rate.toFixed(1)}%`;
+        th.dataset.colIndex = String(rateIdx);
+        hRow.appendChild(th);
+      });
+      thead.appendChild(hRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      HOUSE_PRICES.forEach((price, priceIdx) => {
+        const tr = document.createElement("tr");
+        const rowHeader = document.createElement("th");
+        rowHeader.className = "price-header";
+        rowHeader.textContent = formatEuro(price, 0);
+        rowHeader.dataset.rowIndex = String(priceIdx);
+        tr.appendChild(rowHeader);
+
+        rates.forEach((rate, rateIdx) => {
+          const key = `${price}_${rate.toFixed(1)}`;
+          const row = byKey.get(key);
+          const td = document.createElement("td");
+          td.className = "scenario-cell";
+
+          if (!row) {
+            td.textContent = "N/A";
+            tr.appendChild(td);
+            return;
+          }
+
+          td.tabIndex = 0;
+          td.dataset.rowIndex = String(priceIdx);
+          td.dataset.colIndex = String(rateIdx);
+          td.dataset.cellId = row.scenario_id;
+          td.style.backgroundColor = metricColor(row);
+          td.innerHTML = formatCellHtml(row);
+          tr.appendChild(td);
+          attachCellEvents(td, row, panel);
+        });
+
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+    }
+
+    function rebuildDashboard() {
+      try {
+        clearError();
+        updateRuleLabels();
+        rebuildComputedIndexes();
+        buildTable("fixed20");
+        buildTable("fixed25");
+        buildTable("custom");
+        updateLegend();
+        syncSelectionState();
+        renderComparePanel();
+      } catch (err) {
+        console.error(err);
+        setError(`Computation validation failed: ${err.message}`);
+      }
+    }
+
+    function syncControlValues() {
+      document.getElementById("minCashInput").value = String(state.minCash);
+      document.getElementById("minCashRange").value = String(state.minCash);
+      document.getElementById("maxLtvInput").value = String(state.maxLtvPct.toFixed(1));
+      document.getElementById("maxLtvRange").value = String(state.maxLtvPct);
+      document.getElementById("loanFeesInput").value = String(state.loanFees);
+      document.getElementById("insuranceInput").value = String(state.insuranceMonthly);
+      document.getElementById("precompteInput").value = String(state.precompteAnnual);
+      document.getElementById("maleLoanShareInput").value = String(state.maleLoanSharePct.toFixed(0));
+      document.getElementById("maleLoanShareRange").value = String(state.maleLoanSharePct);
+      document.getElementById("customDurationInput").value = String(state.customDuration);
+      document.getElementById("customDurationRange").value = String(state.customDuration);
+      document.getElementById("maleCashInput").value = state.maleCashContribution === null ? "" : String(state.maleCashContribution);
+      document.getElementById("femaleCashInput").value = state.femaleCashContribution === null ? "" : String(state.femaleCashContribution);
+
+      document.querySelectorAll('input[name="colorMetric"]').forEach((el) => {
+        el.checked = (el.value === state.colorMetric);
+      });
+    }
+
+    function normalizeState() {
+      state.minCash = normalizeBounded(state.minCash, NUMERIC_LIMITS.minCash);
+      state.maxLtvPct = normalizeBounded(state.maxLtvPct, NUMERIC_LIMITS.maxLtvPct);
+      state.loanFees = normalizeBounded(state.loanFees, NUMERIC_LIMITS.loanFees);
+      state.insuranceMonthly = normalizeBounded(state.insuranceMonthly, NUMERIC_LIMITS.insuranceMonthly);
+      state.precompteAnnual = normalizeBounded(state.precompteAnnual, NUMERIC_LIMITS.precompteAnnual);
+      state.maleLoanSharePct = normalizeBounded(state.maleLoanSharePct, NUMERIC_LIMITS.maleLoanSharePct);
+      state.customDuration = normalizeBounded(state.customDuration, NUMERIC_LIMITS.customDuration);
+      state.colorMetric = ["monthly", "allin", "interest"].includes(state.colorMetric) ? state.colorMetric : "monthly";
+      state.maleCashContribution = normalizeCashContribution(state.maleCashContribution);
+      state.femaleCashContribution = normalizeCashContribution(state.femaleCashContribution);
+    }
+
+    function bindControls() {
+      document.querySelectorAll('input[name="colorMetric"]').forEach((el) => {
+        el.addEventListener("change", () => {
+          if (el.checked) {
+            state.colorMetric = el.value;
+            rebuildDashboard();
+          }
+        });
+      });
+
+      const minCashInput = document.getElementById("minCashInput");
+      const minCashRange = document.getElementById("minCashRange");
+      const maxLtvInput = document.getElementById("maxLtvInput");
+      const maxLtvRange = document.getElementById("maxLtvRange");
+      const loanFeesInput = document.getElementById("loanFeesInput");
+      const insuranceInput = document.getElementById("insuranceInput");
+      const precompteInput = document.getElementById("precompteInput");
+      const maleLoanShareInput = document.getElementById("maleLoanShareInput");
+      const maleLoanShareRange = document.getElementById("maleLoanShareRange");
+      const maleCashInput = document.getElementById("maleCashInput");
+      const femaleCashInput = document.getElementById("femaleCashInput");
+      const customDurationInput = document.getElementById("customDurationInput");
+      const customDurationRange = document.getElementById("customDurationRange");
+
+      function applyMinCash(value) {
+        state.minCash = value;
+        normalizeState();
+        syncControlValues();
+        rebuildDashboard();
+      }
+      minCashInput.addEventListener("change", (ev) => applyMinCash(ev.target.value));
+      minCashRange.addEventListener("input", (ev) => applyMinCash(ev.target.value));
+
+      function applyMaxLtv(value) {
+        state.maxLtvPct = value;
+        normalizeState();
+        syncControlValues();
+        rebuildDashboard();
+      }
+      maxLtvInput.addEventListener("change", (ev) => applyMaxLtv(ev.target.value));
+      maxLtvRange.addEventListener("input", (ev) => applyMaxLtv(ev.target.value));
+
+      loanFeesInput.addEventListener("change", (ev) => {
+        state.loanFees = ev.target.value;
+        normalizeState();
+        syncControlValues();
+        rebuildDashboard();
+      });
+
+      insuranceInput.addEventListener("change", (ev) => {
+        state.insuranceMonthly = ev.target.value;
+        normalizeState();
+        syncControlValues();
+        rebuildDashboard();
+      });
+
+      precompteInput.addEventListener("change", (ev) => {
+        state.precompteAnnual = ev.target.value;
+        normalizeState();
+        syncControlValues();
+        rebuildDashboard();
+      });
+
+      function applyMaleLoanShare(value) {
+        state.maleLoanSharePct = value;
+        normalizeState();
+        syncControlValues();
+        rebuildDashboard();
+      }
+      maleLoanShareInput.addEventListener("change", (ev) => applyMaleLoanShare(ev.target.value));
+      maleLoanShareRange.addEventListener("input", (ev) => applyMaleLoanShare(ev.target.value));
+
+      function applyCashSplit() {
+        state.maleCashContribution = parseOptionalMoney(maleCashInput.value);
+        state.femaleCashContribution = parseOptionalMoney(femaleCashInput.value);
+        normalizeState();
+        syncControlValues();
+        rebuildDashboard();
+      }
+      maleCashInput.addEventListener("change", applyCashSplit);
+      femaleCashInput.addEventListener("change", applyCashSplit);
+
+      function applyCustomDuration(value) {
+        state.customDuration = value;
+        normalizeState();
+        syncControlValues();
+        rebuildDashboard();
+      }
+      customDurationInput.addEventListener("change", (ev) => applyCustomDuration(ev.target.value));
+      customDurationRange.addEventListener("input", (ev) => applyCustomDuration(ev.target.value));
+
+      document.getElementById("clearCompareBtn").addEventListener("click", () => {
+        selectedIds.length = 0;
+        syncSelectionState();
+        renderComparePanel();
+      });
+    }
+
+    function runSelfChecks() {
+      const report = { ok: true, checkedRows: 0, errors: [] };
+      try {
+        normalizeState();
+        rebuildComputedIndexes();
+        const expectedPanels = ["fixed20", "fixed25", "custom"];
+        const panelCounts = new Map(expectedPanels.map((panel) => [panel, 0]));
+        const seenIds = new Set();
+        for (const row of allComputedRows) {
+          validateRowInvariants(row);
+          if (!panelCounts.has(row.panel_key)) {
+            throw new Error(`Unexpected panel key: ${row.panel_key}`);
+          }
+          panelCounts.set(row.panel_key, panelCounts.get(row.panel_key) + 1);
+          if (seenIds.has(row.scenario_id)) {
+            throw new Error(`Duplicate scenario_id: ${row.scenario_id}`);
+          }
+          seenIds.add(row.scenario_id);
+          report.checkedRows += 1;
+        }
+        if (allComputedRows.length !== 165) {
+          throw new Error(`Unexpected scenario count: ${allComputedRows.length}`);
+        }
+        if (seenIds.size !== allComputedRows.length) {
+          throw new Error("Scenario ID uniqueness check failed");
+        }
+        for (const panel of expectedPanels) {
+          if (panelCounts.get(panel) !== 55) {
+            throw new Error(`Unexpected scenario count for ${panel}: ${panelCounts.get(panel)}`);
+          }
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push(String(err.message || err));
+      }
+      return report;
+    }
+
+    function exportCurrentRows() {
+      return allComputedRows.map((row) => ({ ...row }));
+    }
+
+    function setState(patch) {
+      Object.assign(state, patch || {});
+      if (!Object.prototype.hasOwnProperty.call(patch || {}, "maleCashContribution")) {
+        state.maleCashContribution = parseOptionalMoney(document.getElementById("maleCashInput").value);
+      }
+      if (!Object.prototype.hasOwnProperty.call(patch || {}, "femaleCashContribution")) {
+        state.femaleCashContribution = parseOptionalMoney(document.getElementById("femaleCashInput").value);
+      }
+      normalizeState();
+      syncControlValues();
+      rebuildDashboard();
+      return { ...state };
+    }
+
+    function getState() {
+      return { ...state };
+    }
+
+    bindControls();
+    normalizeState();
+    syncControlValues();
+    rebuildDashboard();
+
+    const selfCheck = runSelfChecks();
+    if (!selfCheck.ok) {
+      setError(`Internal self-check failed: ${selfCheck.errors.join(" | ")}`);
+    }
+
+    window.__mortgageTool = {
+      ready: true,
+      getState,
+      setState,
+      rebuild: () => rebuildDashboard(),
+      getCurrentRows: exportCurrentRows,
+      runSelfChecks,
+      constants: {
+        housePrices: [...HOUSE_PRICES],
+        purchaseFeesByPrice: { ...PURCHASE_FEES_BY_PRICE },
+        fixedRatesByDuration: JSON.parse(JSON.stringify(FIXED_RATES_BY_DURATION)),
+        customDurationBounds: { ...CUSTOM_DURATION_BOUNDS },
+        numericLimits: JSON.parse(JSON.stringify(NUMERIC_LIMITS)),
+      },
+    };
+  </script>
+</body>
+</html>

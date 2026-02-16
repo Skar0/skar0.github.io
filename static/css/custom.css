@@ -1,0 +1,218 @@
+body {
+  font-family: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
+  background-color: #f5f6f8;
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(148, 163, 184, 0.12), transparent 40%),
+    radial-gradient(circle at 88% 18%, rgba(203, 213, 225, 0.14), transparent 36%);
+}
+
+:root {
+  --accent-500: #486a94;
+  --accent-600: #3f5d84;
+  --accent-soft: rgba(72, 106, 148, 0.15);
+  --ink-700: #2b3b52;
+  --ink-600: #42536d;
+  --surface-border: #d5dfec;
+}
+
+.anchor-offset {
+  scroll-margin-top: 5.25rem;
+}
+
+.section-block {
+  margin-top: 2.4rem;
+}
+
+.section-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.section-subtitle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #475569;
+}
+
+.lead-copy {
+  font-size: 1rem;
+  line-height: 1.66;
+  color: var(--ink-700);
+}
+
+.about-shell {
+  position: relative;
+}
+
+.about-intro .lead-copy {
+  max-width: none;
+  text-align: left;
+  hyphens: none;
+}
+
+.talk-card-title,
+.project-card-title {
+  min-height: 3rem;
+}
+
+.talk-card-event {
+  min-height: 1.9rem;
+}
+
+.talk-card-location {
+  min-height: 2rem;
+}
+
+.project-card-summary {
+  min-height: 5rem;
+}
+
+.card-surface {
+  border: 1px solid var(--surface-border);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 24px -24px rgba(15, 23, 42, 0.45);
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  padding: 0.36rem 0.78rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #334155;
+  transition: all 0.16s ease;
+}
+
+.action-btn:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.action-btn-primary {
+  border-color: var(--accent-500);
+  background: var(--accent-500);
+  color: #f8fafc;
+}
+
+.action-btn-primary:hover {
+  border-color: var(--accent-600);
+  background: var(--accent-600);
+  color: #ffffff;
+}
+
+.nav-link {
+  border-radius: 9999px;
+  padding: 0.2rem 0.58rem;
+  color: #334155;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.nav-link.is-active {
+  color: var(--accent-600);
+  background: var(--accent-soft);
+}
+
+.nav-link:hover {
+  color: var(--accent-600);
+  background: var(--accent-soft);
+}
+
+.talk-year {
+  display: inline-flex;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  padding: 0.15rem 0.66rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.list-prose p + p {
+  margin-top: 0.85rem;
+}
+
+.text-slate-700 {
+  color: var(--ink-700);
+}
+
+.text-slate-600 {
+  color: var(--ink-600);
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #0f1115;
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(120, 128, 140, 0.16), transparent 42%),
+      radial-gradient(circle at 92% 18%, rgba(90, 98, 110, 0.16), transparent 40%);
+  }
+
+  .section-title {
+    color: #f3f4f6;
+  }
+
+  .section-subtitle {
+    color: #a9afb9;
+  }
+
+  .lead-copy {
+    color: #d5d8de;
+  }
+
+  .card-surface {
+    border-color: #2d3440;
+    background: rgba(24, 28, 34, 0.9);
+    box-shadow: 0 10px 24px -22px rgba(0, 0, 0, 0.78);
+  }
+
+  .action-btn {
+    border-color: #4e5867;
+    color: #d3d8df;
+  }
+
+  .action-btn:hover {
+    border-color: #647082;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f3f4f6;
+  }
+
+  .action-btn-primary {
+    border-color: #9cb4d2;
+    background: #9cb4d2;
+    color: #111a27;
+  }
+
+  .action-btn-primary:hover {
+    border-color: #89a5c8;
+    background: #89a5c8;
+    color: #101a29;
+  }
+
+  .nav-link {
+    color: #d1d5dc;
+  }
+
+  .nav-link.is-active {
+    color: #dbe7f8;
+    background: rgba(156, 180, 210, 0.24);
+  }
+
+  .nav-link:hover {
+    color: #dbe7f8;
+    background: rgba(156, 180, 210, 0.2);
+  }
+
+  .talk-year {
+    background: #2b313b;
+    color: #d1d5dc;
+  }
+}

@@ -1,0 +1,15 @@
+baseURL = 'https://skar0.github.io/'
+languageCode = 'en-us'
+title = 'Clément Tamines'
+theme = 'nightfolio'
+minVersion = '0.115.0'
+enableRobotsTXT = false
+
+[outputs]
+  home = ['HTML']
+
+[taxonomies]
+  tag = 'tags'
+
+[params]
+  description = 'Machine Learning Lead and PhD in Computer Science'
